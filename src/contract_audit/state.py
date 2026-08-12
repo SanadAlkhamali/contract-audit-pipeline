@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Annotated, Any, Literal, TypedDict
 
+from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -216,6 +217,10 @@ class AuditState(TypedDict, total=False):
     retrieved_policies: list[PolicyHit]
     research_notes: str
     tool_iters: int
+    # ReAct scratchpad for the researcher's Thought/Action/Observation cycle.
+    # Kept separate from `messages` (which carries our own AgentMessage envelopes)
+    # because ToolNode operates on LangChain message objects.
+    research_messages: Annotated[list[Any], add_messages]
 
     # --- Analysis / review ---
     risk_report: RiskReport | None
@@ -273,6 +278,7 @@ def new_state(
         retrieved_policies=[],
         research_notes="",
         tool_iters=0,
+        research_messages=[],
         risk_report=None,
         review_feedback=[],
         review_verdict="",

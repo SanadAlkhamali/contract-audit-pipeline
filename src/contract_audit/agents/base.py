@@ -1,0 +1,125 @@
+"""Shared plumbing for the specialist agents.
+
+Every agent is a graph node: a function from ``AuditState`` to a partial state
+update. The ``agent_node`` decorator gives each one uniform timing, logging and
+metrics without each agent re-implementing instrumentation.
+"""
+
+from __future__ import annotations
+
+import functools
+import time
+from typing import Any, Callable
+
+from contract_audit.observability import metrics
+from contract_audit.observability.logging import get_logger
+from contract_audit.state import AgentMessage, AgentRole, AuditState, ToolCallRecord
+
+log = get_logger("contract_audit.agents")
+
+NodeFn = Callable[[AuditState], dict[str, Any]]
+
+
+def emit(
+    sender: AgentRole,
+    recipient: AgentRole,
+    intent: str,
+    content: str,
+    **payload: Any,
+) -> AgentMessage:
+    """Build one structured inter-agent message."""
+    return AgentMessage(
+        sender=sender,
+        recipient=recipient,
+        intent=intent,
+        content=content,
+        payload=payload,
+    )
+
+
+def tool_record(tool: str, *, status: str = "ok", latency_ms: float = 0.0, detail: str = "") -> ToolCallRecord:
+    """Build a tool-call record and mirror it into Prometheus."""
+    metrics.record_tool_call(tool=tool, status=status, latency_ms=latency_ms)
+    return ToolCallRecord(
+        tool=tool,
+        status=status,  # type: ignore[arg-type]
+        latency_ms=round(latency_ms, 2),
+        detail=detail[:300],
+    )
+
+
+def agent_node(name: str) -> Callable[[NodeFn], NodeFn]:
+    """Decorate a node function with timing, logging and latency metrics."""
+
+    def decorator(fn: NodeFn) -> NodeFn:
+        @functools.wraps(fn)
+        def wrapper(state: AuditState) -> dict[str, Any]:
+            started = time.perf_counter()
+            log.info("node_enter", node=name, status=state.get("status", ""))
+            try:
+                with metrics.node_timer(name):
+                    update = fn(state)
+            except Exception as exc:
+                elapsed = (time.perf_counter() - started) * 1000
+                log.error(
+                    "node_error",
+                    node=name,
+                    error=f"{type(exc).__name__}: {exc}"[:400],
+                    latency_ms=round(elapsed, 1),
+                )
+                raise
+            elapsed = (time.perf_counter() - started) * 1000
+            log.info(
+                "node_exit",
+                node=name,
+                latency_ms=round(elapsed, 1),
+                keys=sorted(update.keys()),
+            )
+            return update
+
+        return wrapper
+
+    return decorator
+
+
+def router_for(state: AuditState):
+    """Build an LLM router carrying the run's *remaining* budget.
+
+    A router cannot live in graph state - it holds live clients and would not
+    survive checkpointing - so each node builds its own. Seeding it with the
+    budget minus what the run has already spent keeps the cap run-level rather
+    than per-node.
+    """
+    from contract_audit.config import get_settings
+    from contract_audit.llm import LLMRouter
+
+    settings = get_settings()
+    remaining = max(0.0, settings.budget_usd_per_run - float(state.get("cost_usd", 0.0)))
+    return LLMRouter(run_budget_usd=remaining)
+
+
+def clause_digest(state: AuditState, *, limit: int = 12, chars: int = 700) -> str:
+    """Render the contract's clauses compactly for a prompt."""
+    lines = []
+    for clause in state.get("clauses", [])[:limit]:
+        body = " ".join(clause.text.split())[:chars]
+        lines.append(f"[clause {clause.clause_id}] {clause.heading}\n{body}")
+    return "\n\n".join(lines)
+
+
+def policy_digest(state: AuditState, *, limit: int = 14, chars: int = 600) -> str:
+    """Render retrieved policies compactly for a prompt."""
+    lines = []
+    seen: set[tuple[str, str]] = set()
+    for hit in state.get("retrieved_policies", []):
+        key = (hit.policy_id, hit.clause_id)
+        if key in seen:
+            continue
+        seen.add(key)
+        excerpt = " ".join(hit.excerpt.split())[:chars]
+        lines.append(
+            f"[{hit.policy_id}] {hit.title} (matched clause {hit.clause_id or 'n/a'})\n{excerpt}"
+        )
+        if len(lines) >= limit:
+            break
+    return "\n\n".join(lines)
