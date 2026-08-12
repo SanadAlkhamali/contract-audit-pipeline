@@ -79,6 +79,29 @@ class _TransientLLMError(RuntimeError):
     """Internal marker for an error worth retrying."""
 
 
+_RETRY_AFTER = re.compile(
+    r"(?:try again in|retry[- ]after[\":\s]+)\s*([0-9]+(?:\.[0-9]+)?)\s*(ms|s|seconds?)?",
+    re.IGNORECASE,
+)
+
+
+def retry_after_seconds(exc: BaseException) -> float | None:
+    """Extract the provider's own wait hint from a rate-limit error.
+
+    Groq's 429 body says exactly how long to wait ("Please try again in 8.5s").
+    Honouring that is far better than blind exponential backoff: the token
+    bucket refills on a fixed schedule, so sleeping the stated interval turns a
+    hard failure into a short pause.
+    """
+    match = _RETRY_AFTER.search(str(exc))
+    if not match:
+        return None
+    value = float(match.group(1))
+    if (match.group(2) or "s").lower() == "ms":
+        value /= 1000.0
+    return min(value + 0.5, 30.0)
+
+
 def _is_transient(exc: BaseException) -> bool:
     """Classify an exception as retryable (rate limit, timeout, 5xx, network)."""
     text = f"{type(exc).__name__}: {exc}".lower()
@@ -186,6 +209,7 @@ class LLMRouter:
             except Exception as exc:  # noqa: BLE001 - classified below
                 errors.append(f"{type(exc).__name__}: {exc}")
                 retryable = isinstance(exc, _TransientLLMError) or _is_transient(exc)
+                hinted = retry_after_seconds(exc)
                 log.warning(
                     "llm_call_failed",
                     model=model,
@@ -193,12 +217,15 @@ class LLMRouter:
                     attempt=attempt,
                     max_attempts=max_attempts,
                     retryable=retryable,
+                    retry_after_s=hinted,
                     error=str(exc)[:300],
                 )
                 _record_failure(model, exc)
                 if not retryable or attempt == max_attempts:
                     break
-                time.sleep(min(2 ** (attempt - 1) * 0.5, 8.0))  # 0.5s, 1s, 2s, ...
+                # Prefer the provider's stated wait; fall back to exponential.
+                delay = hinted if hinted is not None else min(2 ** (attempt - 1) * 0.5, 8.0)
+                time.sleep(delay)
 
         raise _TransientLLMError(
             f"model {model} failed after {len(errors)} attempt(s): {errors[-1] if errors else 'unknown'}"
@@ -275,17 +302,29 @@ class LLMRouter:
         purpose: str = "structured",
         offline_handler: Any = None,
         repair_attempts: int = 2,
+        schema_hint: str | None = None,
     ) -> T:
         """Invoke and parse into a Pydantic model, repairing malformed JSON once.
 
         Structured output is an output guardrail in its own right: a response
         that will not validate against the schema never reaches the graph state.
+
+        ``schema_hint`` overrides the generated JSON Schema with a hand-written
+        shape. A full ``model_json_schema()`` dump of a nested model costs
+        several hundred tokens on every call and every repair attempt, which
+        matters under a per-minute token budget.
         """
-        schema_json = json.dumps(schema.model_json_schema(), indent=2)
-        instruction = (
-            "Respond with a single JSON object only. No prose, no markdown fences.\n"
-            f"It must validate against this JSON Schema:\n{schema_json}"
-        )
+        if schema_hint:
+            instruction = (
+                "Respond with a single JSON object only. No prose, no markdown fences.\n"
+                f"Use exactly this shape:\n{schema_hint}"
+            )
+        else:
+            schema_json = json.dumps(schema.model_json_schema(), indent=2)
+            instruction = (
+                "Respond with a single JSON object only. No prose, no markdown fences.\n"
+                f"It must validate against this JSON Schema:\n{schema_json}"
+            )
         convo = list(messages) + [{"role": "system", "content": instruction}]
 
         last_error = ""

@@ -98,16 +98,26 @@ def router_for(state: AuditState):
     return LLMRouter(run_budget_usd=remaining)
 
 
-def clause_digest(state: AuditState, *, limit: int = 12, chars: int = 700) -> str:
-    """Render the contract's clauses compactly for a prompt."""
+def clause_digest(state: AuditState, *, limit: int = 12, chars: int = 450) -> str:
+    """Render the contract's clauses compactly for a prompt.
+
+    The id is labelled ``clause_id="2"`` rather than ``[clause 2]`` because
+    models copy whatever label they are shown into the structured output, and
+    the bare id is what downstream validation expects.
+    """
     lines = []
     for clause in state.get("clauses", [])[:limit]:
         body = " ".join(clause.text.split())[:chars]
-        lines.append(f"[clause {clause.clause_id}] {clause.heading}\n{body}")
+        lines.append(f'clause_id="{clause.clause_id}" | {clause.heading}\n{body}')
     return "\n\n".join(lines)
 
 
-def policy_digest(state: AuditState, *, limit: int = 14, chars: int = 600) -> str:
+def clause_id_list(state: AuditState, *, limit: int = 12) -> str:
+    """The exact set of ids a model is permitted to reference."""
+    return ", ".join(f'"{c.clause_id}"' for c in state.get("clauses", [])[:limit])
+
+
+def policy_digest(state: AuditState, *, limit: int = 10, chars: int = 380) -> str:
     """Render retrieved policies compactly for a prompt."""
     lines = []
     seen: set[tuple[str, str]] = set()

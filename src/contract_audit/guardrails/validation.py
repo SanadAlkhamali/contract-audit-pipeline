@@ -8,6 +8,8 @@ the actual contract before the report is allowed to move on.
 
 from __future__ import annotations
 
+import re
+
 from contract_audit.observability.logging import get_logger
 from contract_audit.state import (
     Clause,
@@ -17,6 +19,14 @@ from contract_audit.state import (
 )
 
 log = get_logger("contract_audit.guardrails.validation")
+
+_CLAUSE_LABEL = re.compile(r"^\s*(?:clause|section|article)?\s*[#:]?\s*", re.IGNORECASE)
+
+
+def _normalise_clause_id(clause_id: str) -> str:
+    """Reduce 'Clause 2.', 'section 2' and '2' to a comparable form."""
+    stripped = _CLAUSE_LABEL.sub("", str(clause_id))
+    return stripped.strip().rstrip(".:)").strip().lower()
 
 
 def validate_risk_report(
@@ -36,14 +46,25 @@ def validate_risk_report(
     problems: list[str] = []
     known_clauses = {clause.clause_id for clause in clauses}
     known_policies = set(valid_policy_ids or [])
+    # Models routinely echo the prompt's label ("clause 2", "Clause 2.1") rather
+    # than the bare id. That is a formatting slip, not a hallucinated reference,
+    # so normalise before deciding a clause does not exist.
+    normalised = {_normalise_clause_id(cid): cid for cid in known_clauses}
 
     kept = []
     for finding in report.findings:
         if known_clauses and finding.clause_id not in known_clauses:
-            problems.append(
-                f"finding references clause '{finding.clause_id}' which is not in the contract"
-            )
-            continue
+            repaired = normalised.get(_normalise_clause_id(finding.clause_id))
+            if repaired is not None:
+                problems.append(
+                    f"normalised clause reference '{finding.clause_id}' -> '{repaired}'"
+                )
+                finding.clause_id = repaired
+            else:
+                problems.append(
+                    f"finding references clause '{finding.clause_id}' which is not in the contract"
+                )
+                continue
 
         if known_policies:
             good = [p for p in finding.policy_citations if p in known_policies]
