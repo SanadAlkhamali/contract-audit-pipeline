@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contract-audit"
+version = "1.0.0"
+description = "Multi-agent, graph-orchestrated vendor contract audit and compliance pipeline"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Sanad Alkhamali" }]
+license = { text = "MIT" }
+keywords = ["agents", "langgraph", "compliance", "guardrails", "observability"]
+
+[project.scripts]
+contract-audit = "contract_audit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
