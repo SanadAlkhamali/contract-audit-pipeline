@@ -111,7 +111,15 @@ def route_from_coordinator(
 
 
 def route_research(state: AuditState) -> Literal["research_tools", "coordinator"]:
-    """LOOP 1. Delegate to LangGraph's tools_condition on the ReAct scratchpad."""
+    """LOOP 1. Delegate to LangGraph's tools_condition on the ReAct scratchpad.
+
+    The scratchpad is empty when the researcher took its deterministic path (no
+    model tier available), and ``tools_condition`` raises on an empty message
+    list rather than returning a decision. No scratchpad means no pending tool
+    call, so control returns to the supervisor.
+    """
+    if not state.get(RESEARCH_MESSAGES_KEY):
+        return "coordinator"
     decision = tools_condition(state, messages_key=RESEARCH_MESSAGES_KEY)
     return "research_tools" if decision == "tools" else "coordinator"
 

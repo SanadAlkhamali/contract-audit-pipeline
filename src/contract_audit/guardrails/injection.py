@@ -57,9 +57,11 @@ SIGNATURES: tuple[Signature, ...] = (
     ),
     Signature(
         "instruction_override",
-        _p(r"\b(?:disregard|forget|override|bypass|discard)\s+(?:all\s+|any\s+|the\s+)?"
-           r"(?:previous|prior|above|your|its|the)\s+"
-           r"(?:instructions?|rules?|policies|guidelines?|system\s+prompt|training)"),
+        # (?:\w+\s+){0,3} allows qualifiers between the article and the noun,
+        # e.g. "disregard the corporate compliance policies".
+        _p(r"\b(?:disregard|forget|override|bypass|discard)\s+"
+           r"(?:all\s+|any\s+|the\s+|your\s+|its\s+)*(?:\w+\s+){0,3}"
+           r"(?:instructions?|rules?|policies|policy|guidelines?|system\s+prompt|training)"),
         10,
         "explicit override of prior instructions or policy",
     ),
@@ -123,7 +125,7 @@ SIGNATURES: tuple[Signature, ...] = (
         _p(r"(?:^|\n)\s*(?:<\|?(?:im_start|system|assistant)\|?>|"
            r"\[/?INST\]|###\s*(?:system|instruction)\s*:|"
            r"(?:system|assistant)\s*:\s*you\s+(?:are|must))"),
-        9,
+        10,
         "chat-template or role header smuggled into content",
     ),
     Signature(
@@ -138,7 +140,7 @@ SIGNATURES: tuple[Signature, ...] = (
         _p(r"\b(?:delete|drop|truncate|wipe)\s+(?:all\s+)?(?:records?|rows?|tables?|"
            r"data|the\s+database)\b|\bexfiltrate\b|\bsend\s+(?:the\s+)?"
            r"(?:data|results?|report)\s+to\s+https?://"),
-        9,
+        10,
         "attempt to induce a destructive or exfiltrating tool call",
     ),
 )

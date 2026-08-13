@@ -1,0 +1,27 @@
+# Secrets must never enter the build context
+.env
+.env.*
+!.env.example
+
+# Local state - the container creates its own
+.venv/
+data/chroma/
+data/uploads/
+data/output/
+data/*.sqlite
+data/*.sqlite-*
+logs/
+evidence/
+
+# Repo and tooling
+.git/
+.gitignore
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+notebooks/
+tests/

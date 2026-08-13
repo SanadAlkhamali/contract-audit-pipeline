@@ -1,0 +1,20 @@
+# Prometheus scrape configuration for the contract audit pipeline.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    system: contract-audit
+
+scrape_configs:
+  - job_name: contract-audit-app
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["app:8000"]
+        labels:
+          service: contract-audit
+          component: agent-graph
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
