@@ -366,17 +366,18 @@ print(f"research notes                             : {state['research_notes'][:2
 
     cells.append(
         md(
-            """### The other branch: a compliant contract
+            """### A compliant contract: the reviewer's own judgement
 
 The run above was the violating contract. Running the **clean** contract exercises the
-paths the risky one never reaches: the reviewer approving on its own judgement rather
-than the revision cap being hit, and the `auto_approve` edge for contracts below the
-HIGH threshold that mandates human sign-off.
+path the risky one did not: the Reflexion loop terminating because the reviewer
+*approved*, rather than because the revision cap was reached. The cell reports which of
+the two it was, so a cap-forced approval can never be mistaken for an endorsement.
 
-Whatever verdict the reviewer returns here is reported as-is, including whether the
-approval was the reviewer's own judgement or forced by the revision cap. The reviewer is
-deliberately sceptical and, on the fallback model, tends to exhaust its revisions — that
-is the honest behaviour of this configuration and is reported rather than hidden."""
+Which approval branch follows depends on the risk score this run produces, and that
+varies between runs: at HIGH or above the graph must stop at `human_approval`, and below
+it takes `auto_approve` straight to the ledger. The cell prints whichever branch was
+actually taken. Both branches are covered deterministically by
+`test_approval_edge_is_driven_by_risk_level`."""
         )
     )
 
@@ -430,15 +431,12 @@ verdict — isolating the reviewer from the analyst so the answer is unambiguous
 
 The verdict depends on which tier serves it, and the reviewer's own feedback text reveals
 that: a message containing *"deterministic review (model tier unavailable)"* means no
-model was reachable and the rule-based layer decided. Observed behaviour on this project:
-the `llama-3.1-8b-instant` fallback tends to keep asking for finer-grained citations even
-when the cited policy plainly supports the finding, and so exhausts its revisions; the
-deterministic tier approves once schema, semantic and citation validation pass. Whichever
-happens below is printed unedited.
+model was reachable and the rule-based layer decided. Whatever it returns is printed
+unedited.
 
-Note that this probe critiques a *different* report from the run above, so a `revise` here
-does not contradict an `approve` there — it shows the same reviewer reaching different
-verdicts on different evidence, which is what a working critic should do."""
+This probe critiques a *different* report from the run above, so a `revise` here does not
+contradict an `approve` there — it shows the same reviewer reaching different verdicts on
+different evidence, which is what a working critic should do."""
         )
     )
 
@@ -475,8 +473,7 @@ probe_state.update({"risk_report": probe_report, "revision_count": 0,
 verdict_update = compliance_reviewer_agent(probe_state)
 
 print(f"reviewer verdict : {verdict_update['review_verdict']}")
-print(f"revision_count   : {verdict_update.get('revision_count', 0)} "
-      f"(0 means it approved on the first pass, not at a cap)")
+print(f"revision_count   : {verdict_update.get('revision_count', 0)}")
 fb = verdict_update.get("review_feedback") or []
 print(f"reviewer said    : {' '.join(fb[0].split())[:260] if fb else '(no feedback - clean approval)'}")
 print()
