@@ -288,6 +288,13 @@ container replacement. Read-only reference data ships at `/app/policies` rather 
   text as untrusted data and the reviewer independently re-reads the clauses.
 - **Retrieval quality bounds analysis quality.** The analyst can only cite policies the
   researcher retrieved. The corpus here is eight synthetic policies.
+- **The ReAct researcher can be superseded mid-loop.** If the model tier becomes
+  unavailable partway through the reasoning loop — which happens routinely on a free API
+  plan's per-minute or per-day quota — the agent falls back to deterministic retrieval and
+  the partial ReAct results are discarded. The handoff message and `research_notes` state
+  this explicitly (`"superseded a partial ReAct run of N iteration(s)"`), because otherwise
+  the state contradicts itself: a populated ReAct scratchpad alongside policies that came
+  from the non-agentic path.
 - **Cost accounting is derived, not billed.** Token usage is converted with a static rate
   table; it will drift if provider prices change.
 - **Single-node deployment.** SQLite checkpointing suits one replica. Horizontal scaling

@@ -34,9 +34,17 @@ def build() -> nbf.NotebookNode:
 **Advanced Agentic AI Systems Engineering — SDAIA Academy**
 
 This notebook is the execution evidence for the capstone. Every cell below runs
-against the real system: real PDFs, real ChromaDB retrieval, real Groq model
-calls, a real SQLite checkpointer and a real hash-chained audit ledger. Nothing
-is mocked or narrated.
+against the real system: real PDFs, real ChromaDB retrieval, real Groq API calls,
+a real SQLite checkpointer and a real hash-chained audit ledger. Nothing is
+mocked, and no output below was written by hand.
+
+**On honesty of evidence.** The system degrades through three LLM tiers
+(primary model → fallback model → deterministic rule-based analyzer). Which tier
+actually served this run is reported in §3 rather than left to be assumed — on a
+free API plan, rate and daily quotas mean the fallback tier frequently does the
+work, and a run served by a lower tier is not the same claim as one served by
+the primary. Where the model emitted no reasoning text, that is stated instead
+of narrated.
 
 Each section states which deliverable it evidences.
 
@@ -290,6 +298,53 @@ for tc in state["tool_calls"]:
 
     cells.append(
         md(
+            """#### Which tier actually served this run
+
+Stated rather than assumed. On a free API plan the primary model's per-minute
+and per-day quotas are easily exhausted, and the run then proceeds on the
+fallback model or the deterministic analyzer. That is the resilience design
+working — but it must be reported, not glossed over."""
+        )
+    )
+
+    cells.append(
+        code(
+            '''from collections import Counter
+
+def _tier_report(path):
+    served, failures = Counter(), Counter()
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if d.get("event") == "llm_call":
+            served[(d.get("tier"), d.get("model"))] += 1
+        elif d.get("event") in {"llm_call_failed", "react_model_retry"}:
+            failures[d.get("model")] += 1
+    return served, failures
+
+served, failures = _tier_report(settings.log_file)
+
+print("LLM calls by serving tier (whole notebook session):")
+for (tier, model), n in served.items():
+    print(f"  tier={tier or '?':10s} model={model:28s} calls={n}")
+print("\\nfailed attempts by model (retries and tier changes):")
+for model, n in failures.items():
+    print(f"  {model:28s} {n}")
+
+print(f"\\nfallback_used flag on the demonstrated run : {state.get('fallback_used')}")
+print(f"research path taken                        : "
+      f"{'ReAct (model-driven)' if state.get('research_messages') else 'deterministic retrieval'}")
+print(f"research notes                             : {state['research_notes'][:220]}")'''
+        )
+    )
+
+    cells.append(
+        md(
             """### The ReAct trace — **Deliverable 1**
 
 The Policy Research agent's scratchpad, showing the actual Thought → Action →
@@ -311,17 +366,24 @@ if not scratchpad:
     print("scratchpad empty -> the researcher used the deterministic fallback this run")
     print(f"research notes: {state['research_notes']}")
 else:
-    step = 0
+    turn = 0
     for m in scratchpad:
         if isinstance(m, AIMessage):
+            reasoning = m.content if isinstance(m.content, str) else ""
             if m.tool_calls:
+                turn += 1
+                # The model's own words. If it emitted no reasoning text alongside
+                # its tool call, that is reported as-is rather than invented.
+                if reasoning.strip():
+                    print(f"  THOUGHT {turn} (model): "
+                          + textwrap.fill(' '.join(reasoning.split()), 88).replace("\\n", "\\n      "))
+                else:
+                    print(f"  THOUGHT {turn}: (model emitted no reasoning text; it issued tool calls directly)")
                 for tc in m.tool_calls:
-                    step += 1
-                    print(f"  THOUGHT {step}: model decides it needs more policy coverage")
-                    print(f"  ACTION  {step}: {tc['name']}({json.dumps(tc['args'])[:96]})")
-            elif isinstance(m.content, str) and m.content.strip():
+                    print(f"  ACTION  {turn}: {tc['name']}({json.dumps(tc['args'])[:96]})")
+            elif reasoning.strip():
                 print(f"\\n  FINAL ANSWER (no further tool calls):")
-                print("    " + textwrap.fill(' '.join(m.content.split()), 92).replace("\\n", "\\n    "))
+                print("    " + textwrap.fill(' '.join(reasoning.split()), 92).replace("\\n", "\\n    "))
         elif isinstance(m, ToolMessage):
             try:
                 obs = json.loads(m.content)

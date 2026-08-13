@@ -155,12 +155,18 @@ approval request with a thread id. The process can then exit; the run is checkpo
   contract      : CTR-87955F0887  (Meridian Offshore Data Partners Ltd)
   overall risk  : CRITICAL
   findings:
-    [CRITICAL] clause    3  Liability cap far below the 12-month minimum
+    [CRITICAL] clause    3  Inadequate liability cap
                cites: POL-002
-    [CRITICAL] clause    5  Company-funded deliverables vest in the vendor
+    [CRITICAL] clause    5  Inadequate intellectual property protection
                cites: POL-004
     ...
 ```
+
+The exact wording of each finding comes from the model and will differ between
+runs; the clause identifiers, policy citations and overall risk level are stable
+because they are derived and validated rather than generated. If no API key is
+configured, the deterministic rule-based tier produces its own fixed wording
+instead, and the summary says so.
 
 ### Resume it — from a different process, hours or days later
 

@@ -11,6 +11,8 @@ import functools
 import time
 from typing import Any, Callable
 
+from langgraph.errors import GraphInterrupt
+
 from contract_audit.observability import metrics
 from contract_audit.observability.logging import get_logger
 from contract_audit.state import AgentMessage, AgentRole, AuditState, ToolCallRecord
@@ -59,6 +61,17 @@ def agent_node(name: str) -> Callable[[NodeFn], NodeFn]:
             try:
                 with metrics.node_timer(name):
                     update = fn(state)
+            except GraphInterrupt:
+                # A human-approval pause is control flow, not a failure. Logging it
+                # at error level would put every planned HITL suspension into the
+                # error channel of our own monitoring.
+                log.info(
+                    "node_suspended",
+                    node=name,
+                    reason="interrupt() raised: awaiting human input",
+                    latency_ms=round((time.perf_counter() - started) * 1000, 1),
+                )
+                raise
             except Exception as exc:
                 elapsed = (time.perf_counter() - started) * 1000
                 log.error(

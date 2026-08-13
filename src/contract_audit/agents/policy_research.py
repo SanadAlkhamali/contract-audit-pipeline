@@ -233,12 +233,29 @@ def _deterministic_research(state: AuditState) -> dict[str, Any]:
             )
         )
 
-    log.info("research_deterministic", policies=len({h.policy_id for h in hits}), hits=len(hits))
+    # A partial ReAct run may already have happened before the model tier failed.
+    # Saying so matters: otherwise the state contradicts itself, showing a ReAct
+    # scratchpad while the policies actually used came from the deterministic path.
+    react_turns = int(state.get("tool_iters", 0))
+    superseded = (
+        f" This superseded a partial ReAct run of {react_turns} iteration(s) whose "
+        f"results were discarded when the model tier became unavailable."
+        if react_turns
+        else ""
+    )
+
+    log.info(
+        "research_deterministic",
+        policies=len({h.policy_id for h in hits}),
+        hits=len(hits),
+        superseded_react_turns=react_turns,
+    )
     return {
         "retrieved_policies": hits,
         "research_notes": (
             f"Deterministic retrieval (model tier unavailable): "
             f"{len(hits)} policy matches across {len(state.get('clauses', []))} clauses."
+            + superseded
         ),
         "status": "research_complete",
         "next_agent": "risk_analyst",
@@ -249,8 +266,10 @@ def _deterministic_research(state: AuditState) -> dict[str, Any]:
                 AgentRole.POLICY_RESEARCH,
                 AgentRole.RISK_ANALYST,
                 "handoff",
-                f"Retrieved {len(hits)} policy matches by deterministic search.",
+                f"Retrieved {len(hits)} policy matches by deterministic search."
+                + superseded,
                 policies=sorted({h.policy_id for h in hits}),
+                superseded_react_turns=react_turns,
             )
         ],
     }
@@ -333,6 +352,18 @@ def policy_research_agent(state: AuditState) -> dict[str, Any]:
         cost_usd=cost,
         prompt_tokens=int(usage.get("input_tokens", 0)),
         completion_tokens=int(usage.get("output_tokens", 0)),
+    )
+    # Emit the same `llm_call` event the router emits. Without it the ReAct
+    # agent's calls are invisible to any consumer of the log - including our own
+    # tier and cost reporting - and total spend is under-counted.
+    log.info(
+        "llm_call",
+        purpose="policy_research_react",
+        model=served_model,
+        tier=served_by,
+        prompt_tokens=int(usage.get("input_tokens", 0)),
+        completion_tokens=int(usage.get("output_tokens", 0)),
+        cost_usd=round(cost, 6),
     )
 
     requested = [call["name"] for call in (response.tool_calls or [])]

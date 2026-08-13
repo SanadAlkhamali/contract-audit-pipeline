@@ -261,6 +261,10 @@ class LLMRouter:
         for model, tier in tiers:
             try:
                 result = self._call_with_retries(model, messages, tier)
+                # Carry the failures of the tiers we fell through, so a caller
+                # inspecting the result can see *why* a lower tier served it
+                # rather than having to correlate the logs.
+                result.errors = collected_errors + result.errors
                 self._account(result, purpose)
                 return result
             except Exception as exc:  # noqa: BLE001

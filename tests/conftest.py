@@ -26,12 +26,31 @@ from contract_audit.state import (  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
-def offline_llm(monkeypatch):
-    """Force the offline tier so no test makes a network call."""
-    settings = get_settings()
-    monkeypatch.setattr(settings, "groq_api_key", "", raising=False)
-    get_settings.cache_clear()  # type: ignore[attr-defined]
+def isolated_offline_environment(tmp_path, monkeypatch):
+    """Isolate every test from real state and from the network.
+
+    Two things at once, because they must be applied before the settings cache
+    is rebuilt:
+
+    * ``GROQ_API_KEY`` is cleared so the pipeline runs on its deterministic tier
+      and no test needs a key or a network.
+    * ``DATA_DIR`` is redirected to a temp directory so graph-level tests, which
+      run the real pipeline end to end, cannot append their fixtures to the
+      audit ledger that ships with the project - the one artefact whose entire
+      purpose is to be trustworthy.
+
+    ``POLICIES_DIR`` still points at the real corpus: it is read-only reference
+    data the tests legitimately need, and redirecting it would leave the graph
+    with nothing to retrieve.
+    """
+    import contract_audit.config as config
+
     monkeypatch.setenv("GROQ_API_KEY", "")
+    monkeypatch.setenv("POLICIES_DIR", str(ROOT / "data" / "policies"))
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path / "data")
+    (tmp_path / "data").mkdir(parents=True, exist_ok=True)
+
+    get_settings.cache_clear()  # type: ignore[attr-defined]
     yield
     get_settings.cache_clear()  # type: ignore[attr-defined]
 
