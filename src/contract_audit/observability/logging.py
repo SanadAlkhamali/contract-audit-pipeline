@@ -9,6 +9,7 @@ answerable after the run, rather than print statements scrolling past.
 from __future__ import annotations
 
 import logging
+import os
 import sys
 from typing import Any
 
@@ -18,15 +19,36 @@ from contract_audit.config import get_settings
 
 _CONFIGURED = False
 
+# Libraries that are chatty at INFO and add nothing to the audit trail.
+_NOISY_LOGGERS = ("httpx", "httpcore", "urllib3", "chromadb", "openai", "groq", "botocore", "boto3")
 
-def configure_logging(*, console: bool = True) -> None:
+
+class _OwnRecordsOnly(logging.Filter):
+    """Admit only this application's records, so the JSONL file stays parseable."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return record.name.startswith("contract_audit")
+
+
+def configure_logging(*, console: bool | None = None) -> None:
     """Configure structlog to write JSON lines to file and readable logs to stdout.
 
-    Idempotent: safe to call from the CLI, the API and the notebook.
+    ``console=None`` consults ``LOG_CONSOLE`` (default on). The environment
+    variable exists because module-level ``get_logger`` calls configure logging
+    as a side effect of import, which can happen before a caller gets the chance
+    to ask for a quiet console - the notebook and its subprocesses need their
+    stdout to carry evidence, not log lines.
+
+    Passing ``console`` explicitly always reconfigures, so a late caller can
+    still override an earlier implicit setup.
     """
     global _CONFIGURED
-    if _CONFIGURED:
+    explicit = console is not None
+    if _CONFIGURED and not explicit:
         return
+
+    if console is None:
+        console = os.getenv("LOG_CONSOLE", "1").lower() not in {"0", "false", "no"}
 
     settings = get_settings()
     settings.ensure_dirs()
@@ -34,6 +56,10 @@ def configure_logging(*, console: bool = True) -> None:
     # File sink: one JSON object per line, machine-readable.
     file_handler = logging.FileHandler(settings.log_file, encoding="utf-8")
     file_handler.setFormatter(logging.Formatter("%(message)s"))
+    # Only our own structlog records are JSON. Third-party libraries (httpx,
+    # chromadb, urllib3) log plain text through the root logger, and letting
+    # those into the file would break every consumer that parses it as JSONL.
+    file_handler.addFilter(_OwnRecordsOnly())
 
     handlers: list[logging.Handler] = [file_handler]
     if console:
@@ -42,6 +68,9 @@ def configure_logging(*, console: bool = True) -> None:
         handlers.append(stream)
 
     logging.basicConfig(handlers=handlers, level=logging.INFO, force=True)
+
+    for name in _NOISY_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
 
     structlog.configure(
         processors=[

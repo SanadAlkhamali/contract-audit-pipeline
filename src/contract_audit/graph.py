@@ -240,9 +240,13 @@ def make_serializer() -> JsonPlusSerializer:
     version. Declaring them explicitly is both the forward-compatible fix and
     the safer one: only these types may be reconstructed from a checkpoint file,
     so a tampered checkpoint cannot instantiate arbitrary classes.
+
+    The list must be passed to the constructor. ``with_msgpack_allowlist`` is a
+    no-op here because the default allowlist is ``True`` ("permit everything,
+    but warn"), and merging into ``True`` returns the serializer unchanged.
     """
-    return JsonPlusSerializer().with_msgpack_allowlist(
-        [
+    return JsonPlusSerializer(
+        allowed_msgpack_modules=[
             AgentMessage,
             AgentRole,
             ApprovalDecision,

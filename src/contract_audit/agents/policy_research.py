@@ -146,6 +146,70 @@ def _harvest_policy_hits(messages: list[Any]) -> list[PolicyHit]:
     return hits
 
 
+def _invoke_react_model(history: list[Any], *, at_cap: bool) -> tuple[AIMessage, str]:
+    """Call the tool-bound model through the same tier chain the router uses.
+
+    Tool calling needs the model bound to the tools, so this cannot go through
+    ``LLMRouter.invoke`` directly. It therefore mirrors the router's policy:
+
+    * honour the provider's stated wait on a 429 rather than guessing a backoff;
+    * exhaust the primary model, then try the fallback model, before giving up.
+
+    Both matter in practice. A per-minute limit is a pause, not a failure; a
+    per-day limit on one model says nothing about the other. Without the second
+    tier the ReAct trace is lost to a quota that the fallback model still has
+    headroom for.
+
+    Returns the response and the tier that served it.
+    """
+    from langchain_groq import ChatGroq
+
+    from contract_audit.llm import retry_after_seconds
+
+    settings = get_settings()
+    tiers = [(settings.groq_primary_model, "primary")]
+    if settings.groq_fallback_model != settings.groq_primary_model:
+        tiers.append((settings.groq_fallback_model, "fallback"))
+
+    attempts = max(1, settings.llm_max_retries)
+    last: Exception | None = None
+
+    for model_name, tier in tiers:
+        model = ChatGroq(
+            model=model_name,
+            api_key=settings.groq_api_key,
+            temperature=0,
+            timeout=settings.llm_timeout_seconds,
+            max_retries=0,  # retries handled here so they are observable
+        )
+        # Unbinding the tools at the cap is what forces the loop to terminate.
+        runnable = model if at_cap else model.bind_tools(RESEARCH_TOOLS)
+
+        for attempt in range(1, attempts + 1):
+            try:
+                return runnable.invoke(history), tier
+            except Exception as exc:  # noqa: BLE001 - classified by the wait hint
+                last = exc
+                wait = retry_after_seconds(exc)
+                daily = "per day" in str(exc) or "TPD" in str(exc)
+                log.warning(
+                    "react_model_retry",
+                    model=model_name,
+                    tier=tier,
+                    attempt=attempt,
+                    max_attempts=attempts,
+                    retry_after_s=wait,
+                    daily_quota_exhausted=daily,
+                    error=str(exc)[:200],
+                )
+                # A daily quota will not clear by waiting; move to the next tier.
+                if daily or attempt == attempts:
+                    break
+                time.sleep(wait if wait is not None else min(2 ** (attempt - 1), 8.0))
+
+    raise last if last else RuntimeError("react model call failed on every tier")
+
+
 def _deterministic_research(state: AuditState) -> dict[str, Any]:
     """Fallback retrieval: one similarity search per clause, no model involved."""
     index = get_policy_index()
@@ -237,18 +301,7 @@ def policy_research_agent(state: AuditState) -> dict[str, Any]:
     history = existing + contributed
 
     try:
-        from langchain_groq import ChatGroq
-
-        model = ChatGroq(
-            model=settings.groq_primary_model,
-            api_key=settings.groq_api_key,
-            temperature=0,
-            timeout=settings.llm_timeout_seconds,
-            max_retries=1,
-        )
-        # Unbinding the tools at the cap is what forces the loop to terminate.
-        runnable = model if at_cap else model.bind_tools(RESEARCH_TOOLS)
-        response: AIMessage = runnable.invoke(history)
+        response, served_by = _invoke_react_model(history, at_cap=at_cap)
     except Exception as exc:  # noqa: BLE001 - degrade to deterministic retrieval
         log.warning(
             "react_model_failed",
@@ -266,14 +319,17 @@ def policy_research_agent(state: AuditState) -> dict[str, Any]:
     from contract_audit.llm import estimate_cost
     from contract_audit.observability import metrics
 
+    served_model = (
+        settings.groq_primary_model if served_by == "primary" else settings.groq_fallback_model
+    )
     cost = estimate_cost(
-        settings.groq_primary_model,
+        served_model,
         int(usage.get("input_tokens", 0)),
         int(usage.get("output_tokens", 0)),
     )
     metrics.record_llm_call(
-        model=settings.groq_primary_model,
-        tier="primary",
+        model=served_model,
+        tier=served_by,
         cost_usd=cost,
         prompt_tokens=int(usage.get("input_tokens", 0)),
         completion_tokens=int(usage.get("output_tokens", 0)),
@@ -291,6 +347,7 @@ def policy_research_agent(state: AuditState) -> dict[str, Any]:
 
     update: dict[str, Any] = {
         "research_messages": contributed + [response],
+        "fallback_used": bool(state.get("fallback_used")) or served_by != "primary",
         "tool_iters": iters + 1,
         "llm_calls": int(state.get("llm_calls", 0)) + 1,
         "cost_usd": float(state.get("cost_usd", 0.0)) + cost,
