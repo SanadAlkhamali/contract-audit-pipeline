@@ -350,7 +350,7 @@ def _tier_report(path):
 
 served, failures = _tier_report(settings.log_file)
 
-print("LLM calls by serving tier (whole notebook session):")
+print("LLM calls by serving tier (session so far - later cells add more):")
 for (tier, model), n in served.items():
     print(f"  tier={tier or '?':10s} model={model:28s} calls={n}")
 print("\\nfailed attempts by model (retries and tier changes):")
@@ -415,6 +415,76 @@ if paused_clean:
     print("  risk >= HIGH  -> human_approval (interrupt)")
 else:
     print("  risk <  HIGH  -> auto_approve -> audit_ledger   [the other conditional branch]")'''
+        )
+    )
+
+    cells.append(
+        md(
+            """#### Is the reviewer's `approve` branch reachable on the model path?
+
+The runs above both ended at the revision cap, which leaves a fair question: can the
+Reflexion critic ever approve on its own judgement, or is the approve branch dead?
+
+This puts a small, correctly-cited report in front of the same agent and reports its
+verdict — isolating the reviewer from the analyst so the answer is unambiguous.
+
+The verdict depends on which tier serves it, and the reviewer's own feedback text reveals
+that: a message containing *"deterministic review (model tier unavailable)"* means no
+model was reachable and the rule-based layer decided. Observed behaviour on this project:
+the `llama-3.1-8b-instant` fallback tends to keep asking for finer-grained citations even
+when the cited policy plainly supports the finding, and so exhausts its revisions; the
+deterministic tier approves once schema, semantic and citation validation pass. Whichever
+happens below is printed unedited.
+
+Note that this probe critiques a *different* report from the run above, so a `revise` here
+does not contradict an `approve` there — it shows the same reviewer reaching different
+verdicts on different evidence, which is what a working critic should do."""
+        )
+    )
+
+    cells.append(
+        code(
+            '''from contract_audit.agents.reviewer import compliance_reviewer_agent
+from contract_audit.state import Finding, RiskLevel, RiskReport
+
+# A defensible, well-cited report over clauses that genuinely say this.
+probe_report = RiskReport(
+    contract_id="CTR-PROBE",
+    vendor_name="Meridian Offshore Data Partners Ltd",
+    findings=[
+        Finding(
+            clause_id="3",
+            risk_level=RiskLevel.CRITICAL,
+            issue="Liability capped at one month of fees, including for data breaches",
+            rationale=("Clause 3 caps aggregate liability at one (1) month of fees and "
+                       "extends that cap to breach of confidentiality and data protection. "
+                       "POL-002 requires a minimum of 12 months and mandates that those "
+                       "categories be uncapped."),
+            policy_citations=["POL-002"],
+            recommendation="Raise the cap to 12 months and carve out the mandated categories.",
+        ),
+    ],
+    summary="One critical liability finding against POL-002.",
+)
+probe_report.recompute_overall()
+
+probe_state = dict(state)
+probe_state.update({"risk_report": probe_report, "revision_count": 0,
+                    "review_verdict": "", "review_feedback": []})
+
+verdict_update = compliance_reviewer_agent(probe_state)
+
+print(f"reviewer verdict : {verdict_update['review_verdict']}")
+print(f"revision_count   : {verdict_update.get('revision_count', 0)} "
+      f"(0 means it approved on the first pass, not at a cap)")
+fb = verdict_update.get("review_feedback") or []
+print(f"reviewer said    : {' '.join(fb[0].split())[:260] if fb else '(no feedback - clean approval)'}")
+print()
+# Scoped to THIS probe report only. Whether the approve branch is reachable in
+# general is answered by the full run above, not by this single critique.
+print(f"verdict on this probe report : {verdict_update['review_verdict']}")
+print(f"approve branch demonstrated  : {clean_state.get('review_verdict') == 'approve'} "
+      f"(from the full clean-contract run above)")'''
         )
     )
 
@@ -782,7 +852,9 @@ snap = metrics.snapshot()
 def total(prefix):
     return sum(v for k, v in snap.items() if k.startswith(prefix) and not k.endswith("_created"))
 
-print(f"{'audit runs completed':<38} {total('agent_runs_total'):.0f}")
+# Counts outcomes recorded in THIS process. The risky run's resume happened in a
+# subprocess with its own metrics registry, so it is not included here.
+print(f"{'run outcomes recorded in this process':<38} {total('agent_runs_total'):.0f}")
 print(f"{'real tool invocations':<38} {total('agent_tool_calls_total'):.0f}")
 print(f"{'LLM calls':<38} {total('agent_llm_calls_total'):.0f}")
 print(f"{'guardrail decisions':<38} {total('agent_guardrail_events_total'):.0f}")

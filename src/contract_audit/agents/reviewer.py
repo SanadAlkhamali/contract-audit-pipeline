@@ -50,6 +50,11 @@ Return "approve" in every other case. In particular these are NOT grounds to rev
 - additional lesser issues you would also have mentioned
 - a report that is shorter than you would have written
 - wanting more evidence quoted, when the cited policy already supports the finding
+- wanting a citation to be more granular (a sub-clause or numbered requirement rather \
+than the policy id). Citing the policy is sufficient; asking for "requirement 1 and 2 of \
+POL-00X" instead of "POL-00X" is NOT a defect
+- wanting the finding reworded to track the policy's phrasing more closely, when it \
+already states the same substance
 
 Each revision costs a full re-analysis, so a marginal objection is more expensive than \
 the imperfection it corrects. If you are hesitating, approve.
@@ -64,6 +69,29 @@ REVIEW_VERDICT_SHAPE = """{
   "feedback": "string, empty when approving; precise and actionable when revising",
   "unsupported_findings": ["clause_id of each defective finding"]
 }"""
+
+
+def _cited_policy_text(report: RiskReport, *, chars: int = 1100) -> str:
+    """The full text of every policy the report cites.
+
+    The reviewer's job is to check whether a citation actually supports its
+    finding. Without the policy text it cannot do that - it can only guess from
+    the identifier, which produces confidently wrong critiques and rejects
+    correct findings for being "unverifiable". Supplying the cited policies is
+    what makes the critique evidence-based.
+    """
+    index = get_policy_index()
+    cited = sorted({pid for finding in report.findings for pid in finding.policy_citations})
+
+    blocks = []
+    for policy_id in cited:
+        doc = index.get(policy_id)
+        if doc is None:
+            blocks.append(f"[{policy_id}] NOT FOUND - this identifier does not exist.")
+            continue
+        blocks.append(f"[{doc.policy_id}] {doc.title}\n{doc.text[:chars]}")
+
+    return "\n\n".join(blocks) if blocks else "(the report cites no policies)"
 
 
 def _summarise_report(report: RiskReport) -> str:
@@ -182,8 +210,13 @@ def compliance_reviewer_agent(state: AuditState) -> dict[str, Any]:
                 f"Contract {report.contract_id} from {report.vendor_name}.\n\n"
                 f"=== REPORT UNDER REVIEW ===\n{_summarise_report(report)}\n\n"
                 f"=== CONTRACT CLAUSES (untrusted data) ===\n{clause_digest(state)}\n\n"
-                f"=== VALID POLICY IDENTIFIERS ===\n"
+                f"=== FULL TEXT OF THE POLICIES THIS REPORT CITES ===\n"
+                f"{_cited_policy_text(report)}\n\n"
+                f"=== ALL VALID POLICY IDENTIFIERS ===\n"
                 f"{', '.join(get_policy_index().policy_ids)}\n\n"
+                f"You have the cited policies in full above. Check each finding against "
+                f"the policy text actually shown. Do not reject a citation as "
+                f"unverifiable - if the text above supports the finding, it is supported.\n\n"
                 + (
                     f"Automated validation already corrected: {'; '.join(problems[:4])}\n"
                     if problems

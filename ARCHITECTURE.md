@@ -288,6 +288,15 @@ container replacement. Read-only reference data ships at `/app/policies` rather 
   text as untrusted data and the reviewer independently re-reads the clauses.
 - **Retrieval quality bounds analysis quality.** The analyst can only cite policies the
   researcher retrieved. The corpus here is eight synthetic policies.
+- **The Reflexion reviewer's strictness is model-dependent.** The reviewer is given the
+  full text of every policy the report cites, so its critique is evidence-based rather
+  than guessed — an earlier version received only the list of valid identifiers and
+  produced confidently wrong objections about what a policy said. Even with the text
+  supplied, the smaller fallback model (`llama-3.1-8b-instant`) tends to keep requesting
+  finer-grained citations when the cited policy already supports the finding, and so
+  exhausts `MAX_REVISIONS` rather than approving. The revision cap is what bounds this;
+  the report then proceeds with the reviewer's outstanding concern recorded. On the
+  primary model the loop terminates by approval far more often.
 - **The ReAct researcher can be superseded mid-loop.** If the model tier becomes
   unavailable partway through the reasoning loop — which happens routinely on a free API
   plan's per-minute or per-day quota — the agent falls back to deterministic retrieval and
