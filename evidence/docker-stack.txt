@@ -1,0 +1,21 @@
+=== docker version ===
+client 29.7.2 / server 29.7.2
+
+=== docker compose ps ===
+contract-audit-app	Up 6 minutes (healthy)	contract-audit:1.0.0
+contract-audit-minio	Up 6 minutes (healthy)	minio/minio:RELEASE.2025-09-07T16-13-09Z
+contract-audit-prometheus	Up 6 minutes	prom/prometheus:v3.3.1
+
+=== containerized /healthz ===
+{"status":"ok","version":"1.0.0","checks":{"object_store":{"ok":true,"driver":"s3"},"policy_index":{"ok":true,"backend":"chroma","policies":8},"ledger":{"ok":true,"entries":1,"detail":"chain intact across 1 entry"},"llm":{"ok":true,"primary":"llama-3.3-70b-versatile","fallback":"llama-3.1-8b-instant","note":"offline deterministic tier available regardless"}}}
+
+
+=== MinIO bucket (simulated cloud storage) ===
+[2026-08-13 00:46:21 UTC]  10KiB STANDARD audits/CTR-87955F0887/AUD-D5979C4E79D1.json
+[2026-08-13 00:40:23 UTC] 4.1KiB STANDARD incoming/clean_vendor_contract.pdf
+[2026-08-13 00:40:23 UTC] 4.3KiB STANDARD incoming/malicious_vendor_contract.pdf
+[2026-08-13 00:40:23 UTC] 3.9KiB STANDARD incoming/risky_vendor_contract.pdf
+
+=== Prometheus active targets ===
+contract-audit-app http://app:8000/metrics health=up
+prometheus http://localhost:9090/metrics health=up

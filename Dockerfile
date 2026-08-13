@@ -25,7 +25,9 @@ FROM python:3.13-slim AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PATH="/opt/venv/bin:$PATH"
+    PATH="/opt/venv/bin:$PATH" \
+    APP_HOME=/app \
+    POLICIES_DIR=/app/policies
 
 # Runs as an unprivileged user: the service handles untrusted vendor documents,
 # so a container escape should not start from root.
@@ -35,7 +37,9 @@ RUN groupadd --system --gid 1001 audit \
 WORKDIR /app
 
 COPY --from=builder /opt/venv /opt/venv
-COPY --chown=audit:audit data/policies ./data/policies
+# Reference data lives outside /app/data because /app/data is a mounted volume
+# at runtime, and a volume mount would hide anything baked in underneath it.
+COPY --chown=audit:audit data/policies ./policies
 COPY --chown=audit:audit scripts ./scripts
 COPY --chown=audit:audit pyproject.toml README.md ./
 
@@ -49,4 +53,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
     CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/healthz', timeout=4).status==200 else 1)"
 
-CMD ["uvicorn", "contract_audit.api:app", "--host", "0.0.0.0", "--port", "8000"]
+# Invoked as a module rather than via the `uvicorn` console script: the script's
+# generated entry point breaks against this uvicorn version, while -m resolves
+# the CLI through the package itself.
+CMD ["python", "-m", "uvicorn", "contract_audit.api:app", "--host", "0.0.0.0", "--port", "8000"]

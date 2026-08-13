@@ -7,13 +7,34 @@ Every tunable the graph depends on lives here so that nodes never read
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+def _project_root() -> Path:
+    """Locate the writable application root.
+
+    Walking up from this file works for a source checkout, but once the package
+    is pip-installed the same walk lands inside site-packages - which is
+    root-owned in the container, so writing checkpoints there fails. APP_HOME is
+    the explicit answer; otherwise fall back to the working directory whenever
+    the computed path is not a real checkout.
+    """
+    override = os.getenv("APP_HOME")
+    if override:
+        return Path(override)
+
+    candidate = Path(__file__).resolve().parents[2]
+    if (candidate / "pyproject.toml").exists():
+        return candidate
+    return Path.cwd()
+
+
+PROJECT_ROOT = _project_root()
 DATA_DIR = PROJECT_ROOT / "data"
 LOGS_DIR = PROJECT_ROOT / "logs"
 EVIDENCE_DIR = PROJECT_ROOT / "evidence"
@@ -61,9 +82,16 @@ class Settings(BaseSettings):
         default="contract-audit-capstone", alias="LANGCHAIN_PROJECT"
     )
 
+    # Read-only reference data ships in the image, while DATA_DIR is a mounted
+    # volume for mutable state. Keeping them separable avoids the volume
+    # shadowing the seeded policy corpus.
+    policies_dir_override: str = Field(default="", alias="POLICIES_DIR")
+
     # --- Paths (derived, not read from env) ---
     @property
     def policies_dir(self) -> Path:
+        if self.policies_dir_override:
+            return Path(self.policies_dir_override)
         return DATA_DIR / "policies"
 
     @property

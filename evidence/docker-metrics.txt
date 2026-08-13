@@ -1,0 +1,383 @@
+# HELP agent_runs_total Audit runs by terminal outcome.
+# TYPE agent_runs_total counter
+agent_runs_total{outcome="completed_approve"} 1.0
+# HELP agent_runs_created Audit runs by terminal outcome.
+# TYPE agent_runs_created gauge
+agent_runs_created{outcome="completed_approve"} 1.7865819819401457e+09
+# HELP agent_node_latency_seconds Wall-clock time spent inside each graph node.
+# TYPE agent_node_latency_seconds histogram
+agent_node_latency_seconds_bucket{le="0.05",node="input_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="0.1",node="input_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="0.25",node="input_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="0.5",node="input_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="1.0",node="input_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="2.5",node="input_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="5.0",node="input_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="10.0",node="input_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="30.0",node="input_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="60.0",node="input_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="+Inf",node="input_guardrail"} 1.0
+agent_node_latency_seconds_count{node="input_guardrail"} 1.0
+agent_node_latency_seconds_sum{node="input_guardrail"} 0.00032511199992768525
+agent_node_latency_seconds_bucket{le="0.05",node="intake"} 0.0
+agent_node_latency_seconds_bucket{le="0.1",node="intake"} 0.0
+agent_node_latency_seconds_bucket{le="0.25",node="intake"} 1.0
+agent_node_latency_seconds_bucket{le="0.5",node="intake"} 1.0
+agent_node_latency_seconds_bucket{le="1.0",node="intake"} 1.0
+agent_node_latency_seconds_bucket{le="2.5",node="intake"} 1.0
+agent_node_latency_seconds_bucket{le="5.0",node="intake"} 1.0
+agent_node_latency_seconds_bucket{le="10.0",node="intake"} 1.0
+agent_node_latency_seconds_bucket{le="30.0",node="intake"} 1.0
+agent_node_latency_seconds_bucket{le="60.0",node="intake"} 1.0
+agent_node_latency_seconds_bucket{le="+Inf",node="intake"} 1.0
+agent_node_latency_seconds_count{node="intake"} 1.0
+agent_node_latency_seconds_sum{node="intake"} 0.1289292909999631
+agent_node_latency_seconds_bucket{le="0.05",node="document_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="0.1",node="document_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="0.25",node="document_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="0.5",node="document_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="1.0",node="document_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="2.5",node="document_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="5.0",node="document_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="10.0",node="document_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="30.0",node="document_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="60.0",node="document_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="+Inf",node="document_guardrail"} 1.0
+agent_node_latency_seconds_count{node="document_guardrail"} 1.0
+agent_node_latency_seconds_sum{node="document_guardrail"} 0.001925072999938493
+agent_node_latency_seconds_bucket{le="0.05",node="coordinator"} 10.0
+agent_node_latency_seconds_bucket{le="0.1",node="coordinator"} 10.0
+agent_node_latency_seconds_bucket{le="0.25",node="coordinator"} 10.0
+agent_node_latency_seconds_bucket{le="0.5",node="coordinator"} 10.0
+agent_node_latency_seconds_bucket{le="1.0",node="coordinator"} 10.0
+agent_node_latency_seconds_bucket{le="2.5",node="coordinator"} 10.0
+agent_node_latency_seconds_bucket{le="5.0",node="coordinator"} 10.0
+agent_node_latency_seconds_bucket{le="10.0",node="coordinator"} 10.0
+agent_node_latency_seconds_bucket{le="30.0",node="coordinator"} 10.0
+agent_node_latency_seconds_bucket{le="60.0",node="coordinator"} 10.0
+agent_node_latency_seconds_bucket{le="+Inf",node="coordinator"} 10.0
+agent_node_latency_seconds_count{node="coordinator"} 10.0
+agent_node_latency_seconds_sum{node="coordinator"} 0.0029232199999569275
+agent_node_latency_seconds_bucket{le="0.05",node="policy_research"} 0.0
+agent_node_latency_seconds_bucket{le="0.1",node="policy_research"} 0.0
+agent_node_latency_seconds_bucket{le="0.25",node="policy_research"} 0.0
+agent_node_latency_seconds_bucket{le="0.5",node="policy_research"} 0.0
+agent_node_latency_seconds_bucket{le="1.0",node="policy_research"} 0.0
+agent_node_latency_seconds_bucket{le="2.5",node="policy_research"} 1.0
+agent_node_latency_seconds_bucket{le="5.0",node="policy_research"} 1.0
+agent_node_latency_seconds_bucket{le="10.0",node="policy_research"} 1.0
+agent_node_latency_seconds_bucket{le="30.0",node="policy_research"} 1.0
+agent_node_latency_seconds_bucket{le="60.0",node="policy_research"} 1.0
+agent_node_latency_seconds_bucket{le="+Inf",node="policy_research"} 1.0
+agent_node_latency_seconds_count{node="policy_research"} 1.0
+agent_node_latency_seconds_sum{node="policy_research"} 2.2260140449999426
+agent_node_latency_seconds_bucket{le="0.05",node="risk_analyst"} 0.0
+agent_node_latency_seconds_bucket{le="0.1",node="risk_analyst"} 0.0
+agent_node_latency_seconds_bucket{le="0.25",node="risk_analyst"} 0.0
+agent_node_latency_seconds_bucket{le="0.5",node="risk_analyst"} 0.0
+agent_node_latency_seconds_bucket{le="1.0",node="risk_analyst"} 0.0
+agent_node_latency_seconds_bucket{le="2.5",node="risk_analyst"} 1.0
+agent_node_latency_seconds_bucket{le="5.0",node="risk_analyst"} 1.0
+agent_node_latency_seconds_bucket{le="10.0",node="risk_analyst"} 1.0
+agent_node_latency_seconds_bucket{le="30.0",node="risk_analyst"} 1.0
+agent_node_latency_seconds_bucket{le="60.0",node="risk_analyst"} 4.0
+agent_node_latency_seconds_bucket{le="+Inf",node="risk_analyst"} 4.0
+agent_node_latency_seconds_count{node="risk_analyst"} 4.0
+agent_node_latency_seconds_sum{node="risk_analyst"} 156.86867167799994
+agent_node_latency_seconds_bucket{le="0.05",node="compliance_reviewer"} 0.0
+agent_node_latency_seconds_bucket{le="0.1",node="compliance_reviewer"} 0.0
+agent_node_latency_seconds_bucket{le="0.25",node="compliance_reviewer"} 0.0
+agent_node_latency_seconds_bucket{le="0.5",node="compliance_reviewer"} 0.0
+agent_node_latency_seconds_bucket{le="1.0",node="compliance_reviewer"} 0.0
+agent_node_latency_seconds_bucket{le="2.5",node="compliance_reviewer"} 0.0
+agent_node_latency_seconds_bucket{le="5.0",node="compliance_reviewer"} 0.0
+agent_node_latency_seconds_bucket{le="10.0",node="compliance_reviewer"} 0.0
+agent_node_latency_seconds_bucket{le="30.0",node="compliance_reviewer"} 2.0
+agent_node_latency_seconds_bucket{le="60.0",node="compliance_reviewer"} 4.0
+agent_node_latency_seconds_bucket{le="+Inf",node="compliance_reviewer"} 4.0
+agent_node_latency_seconds_count{node="compliance_reviewer"} 4.0
+agent_node_latency_seconds_sum{node="compliance_reviewer"} 122.59805407199974
+agent_node_latency_seconds_bucket{le="0.05",node="output_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="0.1",node="output_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="0.25",node="output_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="0.5",node="output_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="1.0",node="output_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="2.5",node="output_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="5.0",node="output_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="10.0",node="output_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="30.0",node="output_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="60.0",node="output_guardrail"} 1.0
+agent_node_latency_seconds_bucket{le="+Inf",node="output_guardrail"} 1.0
+agent_node_latency_seconds_count{node="output_guardrail"} 1.0
+agent_node_latency_seconds_sum{node="output_guardrail"} 0.0015372640000350657
+agent_node_latency_seconds_bucket{le="0.05",node="human_approval"} 2.0
+agent_node_latency_seconds_bucket{le="0.1",node="human_approval"} 2.0
+agent_node_latency_seconds_bucket{le="0.25",node="human_approval"} 2.0
+agent_node_latency_seconds_bucket{le="0.5",node="human_approval"} 2.0
+agent_node_latency_seconds_bucket{le="1.0",node="human_approval"} 2.0
+agent_node_latency_seconds_bucket{le="2.5",node="human_approval"} 2.0
+agent_node_latency_seconds_bucket{le="5.0",node="human_approval"} 2.0
+agent_node_latency_seconds_bucket{le="10.0",node="human_approval"} 2.0
+agent_node_latency_seconds_bucket{le="30.0",node="human_approval"} 2.0
+agent_node_latency_seconds_bucket{le="60.0",node="human_approval"} 2.0
+agent_node_latency_seconds_bucket{le="+Inf",node="human_approval"} 2.0
+agent_node_latency_seconds_count{node="human_approval"} 2.0
+agent_node_latency_seconds_sum{node="human_approval"} 0.00565444199992271
+agent_node_latency_seconds_bucket{le="0.05",node="audit_ledger"} 1.0
+agent_node_latency_seconds_bucket{le="0.1",node="audit_ledger"} 1.0
+agent_node_latency_seconds_bucket{le="0.25",node="audit_ledger"} 1.0
+agent_node_latency_seconds_bucket{le="0.5",node="audit_ledger"} 1.0
+agent_node_latency_seconds_bucket{le="1.0",node="audit_ledger"} 1.0
+agent_node_latency_seconds_bucket{le="2.5",node="audit_ledger"} 1.0
+agent_node_latency_seconds_bucket{le="5.0",node="audit_ledger"} 1.0
+agent_node_latency_seconds_bucket{le="10.0",node="audit_ledger"} 1.0
+agent_node_latency_seconds_bucket{le="30.0",node="audit_ledger"} 1.0
+agent_node_latency_seconds_bucket{le="60.0",node="audit_ledger"} 1.0
+agent_node_latency_seconds_bucket{le="+Inf",node="audit_ledger"} 1.0
+agent_node_latency_seconds_count{node="audit_ledger"} 1.0
+agent_node_latency_seconds_sum{node="audit_ledger"} 0.035111803000063446
+# HELP agent_node_latency_seconds_created Wall-clock time spent inside each graph node.
+# TYPE agent_node_latency_seconds_created gauge
+agent_node_latency_seconds_created{node="input_guardrail"} 1.7865816860697365e+09
+agent_node_latency_seconds_created{node="intake"} 1.7865816862003942e+09
+agent_node_latency_seconds_created{node="document_guardrail"} 1.7865816862036366e+09
+agent_node_latency_seconds_created{node="coordinator"} 1.7865816862050295e+09
+agent_node_latency_seconds_created{node="policy_research"} 1.7865816884321206e+09
+agent_node_latency_seconds_created{node="risk_analyst"} 1.7865816904470356e+09
+agent_node_latency_seconds_created{node="compliance_reviewer"} 1.7865817215998387e+09
+agent_node_latency_seconds_created{node="output_guardrail"} 1.786581967913178e+09
+agent_node_latency_seconds_created{node="human_approval"} 1.7865819679149022e+09
+agent_node_latency_seconds_created{node="audit_ledger"} 1.7865819819403198e+09
+# HELP agent_tool_calls_total Real tool invocations by tool and status.
+# TYPE agent_tool_calls_total counter
+agent_tool_calls_total{status="ok",tool="object_store.get"} 1.0
+agent_tool_calls_total{status="ok",tool="pdf.extract_text"} 1.0
+agent_tool_calls_total{status="ok",tool="pdf.segment_clauses"} 1.0
+agent_tool_calls_total{status="ok",tool="policy_rag.search"} 9.0
+agent_tool_calls_total{status="ok",tool="ledger.append"} 1.0
+agent_tool_calls_total{status="ok",tool="object_store.put"} 1.0
+# HELP agent_tool_calls_created Real tool invocations by tool and status.
+# TYPE agent_tool_calls_created gauge
+agent_tool_calls_created{status="ok",tool="object_store.get"} 1.7865816860840394e+09
+agent_tool_calls_created{status="ok",tool="pdf.extract_text"} 1.7865816861999211e+09
+agent_tool_calls_created{status="ok",tool="pdf.segment_clauses"} 1.7865816862001958e+09
+agent_tool_calls_created{status="ok",tool="policy_rag.search"} 1.786581686959085e+09
+agent_tool_calls_created{status="ok",tool="ledger.append"} 1.786581981927358e+09
+agent_tool_calls_created{status="ok",tool="object_store.put"} 1.7865819819394906e+09
+# HELP agent_tool_latency_seconds Tool invocation latency.
+# TYPE agent_tool_latency_seconds histogram
+agent_tool_latency_seconds_bucket{le="0.01",tool="object_store.get"} 0.0
+agent_tool_latency_seconds_bucket{le="0.05",tool="object_store.get"} 1.0
+agent_tool_latency_seconds_bucket{le="0.1",tool="object_store.get"} 1.0
+agent_tool_latency_seconds_bucket{le="0.25",tool="object_store.get"} 1.0
+agent_tool_latency_seconds_bucket{le="0.5",tool="object_store.get"} 1.0
+agent_tool_latency_seconds_bucket{le="1.0",tool="object_store.get"} 1.0
+agent_tool_latency_seconds_bucket{le="2.5",tool="object_store.get"} 1.0
+agent_tool_latency_seconds_bucket{le="5.0",tool="object_store.get"} 1.0
+agent_tool_latency_seconds_bucket{le="10.0",tool="object_store.get"} 1.0
+agent_tool_latency_seconds_bucket{le="+Inf",tool="object_store.get"} 1.0
+agent_tool_latency_seconds_count{tool="object_store.get"} 1.0
+agent_tool_latency_seconds_sum{tool="object_store.get"} 0.012490673000002062
+agent_tool_latency_seconds_bucket{le="0.01",tool="pdf.extract_text"} 0.0
+agent_tool_latency_seconds_bucket{le="0.05",tool="pdf.extract_text"} 0.0
+agent_tool_latency_seconds_bucket{le="0.1",tool="pdf.extract_text"} 0.0
+agent_tool_latency_seconds_bucket{le="0.25",tool="pdf.extract_text"} 1.0
+agent_tool_latency_seconds_bucket{le="0.5",tool="pdf.extract_text"} 1.0
+agent_tool_latency_seconds_bucket{le="1.0",tool="pdf.extract_text"} 1.0
+agent_tool_latency_seconds_bucket{le="2.5",tool="pdf.extract_text"} 1.0
+agent_tool_latency_seconds_bucket{le="5.0",tool="pdf.extract_text"} 1.0
+agent_tool_latency_seconds_bucket{le="10.0",tool="pdf.extract_text"} 1.0
+agent_tool_latency_seconds_bucket{le="+Inf",tool="pdf.extract_text"} 1.0
+agent_tool_latency_seconds_count{tool="pdf.extract_text"} 1.0
+agent_tool_latency_seconds_sum{tool="pdf.extract_text"} 0.11570038900003965
+agent_tool_latency_seconds_bucket{le="0.01",tool="pdf.segment_clauses"} 1.0
+agent_tool_latency_seconds_bucket{le="0.05",tool="pdf.segment_clauses"} 1.0
+agent_tool_latency_seconds_bucket{le="0.1",tool="pdf.segment_clauses"} 1.0
+agent_tool_latency_seconds_bucket{le="0.25",tool="pdf.segment_clauses"} 1.0
+agent_tool_latency_seconds_bucket{le="0.5",tool="pdf.segment_clauses"} 1.0
+agent_tool_latency_seconds_bucket{le="1.0",tool="pdf.segment_clauses"} 1.0
+agent_tool_latency_seconds_bucket{le="2.5",tool="pdf.segment_clauses"} 1.0
+agent_tool_latency_seconds_bucket{le="5.0",tool="pdf.segment_clauses"} 1.0
+agent_tool_latency_seconds_bucket{le="10.0",tool="pdf.segment_clauses"} 1.0
+agent_tool_latency_seconds_bucket{le="+Inf",tool="pdf.segment_clauses"} 1.0
+agent_tool_latency_seconds_count{tool="pdf.segment_clauses"} 1.0
+agent_tool_latency_seconds_sum{tool="pdf.segment_clauses"} 0.00017960700006369734
+agent_tool_latency_seconds_bucket{le="0.01",tool="policy_rag.search"} 0.0
+agent_tool_latency_seconds_bucket{le="0.05",tool="policy_rag.search"} 0.0
+agent_tool_latency_seconds_bucket{le="0.1",tool="policy_rag.search"} 0.0
+agent_tool_latency_seconds_bucket{le="0.25",tool="policy_rag.search"} 9.0
+agent_tool_latency_seconds_bucket{le="0.5",tool="policy_rag.search"} 9.0
+agent_tool_latency_seconds_bucket{le="1.0",tool="policy_rag.search"} 9.0
+agent_tool_latency_seconds_bucket{le="2.5",tool="policy_rag.search"} 9.0
+agent_tool_latency_seconds_bucket{le="5.0",tool="policy_rag.search"} 9.0
+agent_tool_latency_seconds_bucket{le="10.0",tool="policy_rag.search"} 9.0
+agent_tool_latency_seconds_bucket{le="+Inf",tool="policy_rag.search"} 9.0
+agent_tool_latency_seconds_count{tool="policy_rag.search"} 9.0
+agent_tool_latency_seconds_sum{tool="policy_rag.search"} 1.6832898589999559
+agent_tool_latency_seconds_bucket{le="0.01",tool="ledger.append"} 0.0
+agent_tool_latency_seconds_bucket{le="0.05",tool="ledger.append"} 1.0
+agent_tool_latency_seconds_bucket{le="0.1",tool="ledger.append"} 1.0
+agent_tool_latency_seconds_bucket{le="0.25",tool="ledger.append"} 1.0
+agent_tool_latency_seconds_bucket{le="0.5",tool="ledger.append"} 1.0
+agent_tool_latency_seconds_bucket{le="1.0",tool="ledger.append"} 1.0
+agent_tool_latency_seconds_bucket{le="2.5",tool="ledger.append"} 1.0
+agent_tool_latency_seconds_bucket{le="5.0",tool="ledger.append"} 1.0
+agent_tool_latency_seconds_bucket{le="10.0",tool="ledger.append"} 1.0
+agent_tool_latency_seconds_bucket{le="+Inf",tool="ledger.append"} 1.0
+agent_tool_latency_seconds_count{tool="ledger.append"} 1.0
+agent_tool_latency_seconds_sum{tool="ledger.append"} 0.020186864000152127
+agent_tool_latency_seconds_bucket{le="0.01",tool="object_store.put"} 0.0
+agent_tool_latency_seconds_bucket{le="0.05",tool="object_store.put"} 1.0
+agent_tool_latency_seconds_bucket{le="0.1",tool="object_store.put"} 1.0
+agent_tool_latency_seconds_bucket{le="0.25",tool="object_store.put"} 1.0
+agent_tool_latency_seconds_bucket{le="0.5",tool="object_store.put"} 1.0
+agent_tool_latency_seconds_bucket{le="1.0",tool="object_store.put"} 1.0
+agent_tool_latency_seconds_bucket{le="2.5",tool="object_store.put"} 1.0
+agent_tool_latency_seconds_bucket{le="5.0",tool="object_store.put"} 1.0
+agent_tool_latency_seconds_bucket{le="10.0",tool="object_store.put"} 1.0
+agent_tool_latency_seconds_bucket{le="+Inf",tool="object_store.put"} 1.0
+agent_tool_latency_seconds_count{tool="object_store.put"} 1.0
+agent_tool_latency_seconds_sum{tool="object_store.put"} 0.012022513999909279
+# HELP agent_tool_latency_seconds_created Tool invocation latency.
+# TYPE agent_tool_latency_seconds_created gauge
+agent_tool_latency_seconds_created{tool="object_store.get"} 1.786581686084069e+09
+agent_tool_latency_seconds_created{tool="pdf.extract_text"} 1.7865816861999438e+09
+agent_tool_latency_seconds_created{tool="pdf.segment_clauses"} 1.786581686200208e+09
+agent_tool_latency_seconds_created{tool="policy_rag.search"} 1.7865816869591048e+09
+agent_tool_latency_seconds_created{tool="ledger.append"} 1.7865819819273806e+09
+agent_tool_latency_seconds_created{tool="object_store.put"} 1.78658198193951e+09
+# HELP agent_llm_calls_total LLM requests by model and serving tier (primary/fallback/offline).
+# TYPE agent_llm_calls_total counter
+agent_llm_calls_total{model="llama-3.3-70b-versatile",tier="primary"} 1.0
+agent_llm_calls_total{model="llama-3.1-8b-instant",tier="fallback"} 7.0
+# HELP agent_llm_calls_created LLM requests by model and serving tier (primary/fallback/offline).
+# TYPE agent_llm_calls_created gauge
+agent_llm_calls_created{model="llama-3.3-70b-versatile",tier="primary"} 1.7865816904465368e+09
+agent_llm_calls_created{model="llama-3.1-8b-instant",tier="fallback"} 1.7865817215993354e+09
+# HELP agent_llm_failures_total LLM request failures by model and error reason.
+# TYPE agent_llm_failures_total counter
+agent_llm_failures_total{model="llama-3.3-70b-versatile",reason="BadRequestError"} 1.0
+agent_llm_failures_total{model="llama-3.3-70b-versatile",reason="RateLimitError"} 21.0
+# HELP agent_llm_failures_created LLM request failures by model and error reason.
+# TYPE agent_llm_failures_created gauge
+agent_llm_failures_created{model="llama-3.3-70b-versatile",reason="BadRequestError"} 1.7865816867480843e+09
+agent_llm_failures_created{model="llama-3.3-70b-versatile",reason="RateLimitError"} 1.7865816906737318e+09
+# HELP agent_llm_cost_usd_total Cumulative LLM spend in USD, derived from token usage.
+# TYPE agent_llm_cost_usd_total counter
+agent_llm_cost_usd_total{model="llama-3.3-70b-versatile"} 0.0018499299999999998
+agent_llm_cost_usd_total{model="llama-3.1-8b-instant"} 0.00099479
+# HELP agent_llm_cost_usd_created Cumulative LLM spend in USD, derived from token usage.
+# TYPE agent_llm_cost_usd_created gauge
+agent_llm_cost_usd_created{model="llama-3.3-70b-versatile"} 1.7865816904465492e+09
+agent_llm_cost_usd_created{model="llama-3.1-8b-instant"} 1.786581721599348e+09
+# HELP agent_llm_tokens_total Token consumption by model and direction.
+# TYPE agent_llm_tokens_total counter
+agent_llm_tokens_total{direction="prompt",model="llama-3.3-70b-versatile"} 2154.0
+agent_llm_tokens_total{direction="completion",model="llama-3.3-70b-versatile"} 733.0
+agent_llm_tokens_total{direction="prompt",model="llama-3.1-8b-instant"} 14547.0
+agent_llm_tokens_total{direction="completion",model="llama-3.1-8b-instant"} 3343.0
+# HELP agent_llm_tokens_created Token consumption by model and direction.
+# TYPE agent_llm_tokens_created gauge
+agent_llm_tokens_created{direction="prompt",model="llama-3.3-70b-versatile"} 1.7865816904465585e+09
+agent_llm_tokens_created{direction="completion",model="llama-3.3-70b-versatile"} 1.7865816904465656e+09
+agent_llm_tokens_created{direction="prompt",model="llama-3.1-8b-instant"} 1.7865817215993571e+09
+agent_llm_tokens_created{direction="completion",model="llama-3.1-8b-instant"} 1.7865817215993638e+09
+# HELP agent_llm_latency_seconds LLM request latency by model.
+# TYPE agent_llm_latency_seconds histogram
+agent_llm_latency_seconds_bucket{le="0.25",model="llama-3.3-70b-versatile"} 0.0
+agent_llm_latency_seconds_bucket{le="0.5",model="llama-3.3-70b-versatile"} 0.0
+agent_llm_latency_seconds_bucket{le="1.0",model="llama-3.3-70b-versatile"} 0.0
+agent_llm_latency_seconds_bucket{le="2.0",model="llama-3.3-70b-versatile"} 0.0
+agent_llm_latency_seconds_bucket{le="4.0",model="llama-3.3-70b-versatile"} 1.0
+agent_llm_latency_seconds_bucket{le="8.0",model="llama-3.3-70b-versatile"} 1.0
+agent_llm_latency_seconds_bucket{le="16.0",model="llama-3.3-70b-versatile"} 1.0
+agent_llm_latency_seconds_bucket{le="32.0",model="llama-3.3-70b-versatile"} 1.0
+agent_llm_latency_seconds_bucket{le="64.0",model="llama-3.3-70b-versatile"} 1.0
+agent_llm_latency_seconds_bucket{le="+Inf",model="llama-3.3-70b-versatile"} 1.0
+agent_llm_latency_seconds_count{model="llama-3.3-70b-versatile"} 1.0
+agent_llm_latency_seconds_sum{model="llama-3.3-70b-versatile"} 2.011085090999927
+agent_llm_latency_seconds_bucket{le="0.25",model="llama-3.1-8b-instant"} 0.0
+agent_llm_latency_seconds_bucket{le="0.5",model="llama-3.1-8b-instant"} 1.0
+agent_llm_latency_seconds_bucket{le="1.0",model="llama-3.1-8b-instant"} 4.0
+agent_llm_latency_seconds_bucket{le="2.0",model="llama-3.1-8b-instant"} 7.0
+agent_llm_latency_seconds_bucket{le="4.0",model="llama-3.1-8b-instant"} 7.0
+agent_llm_latency_seconds_bucket{le="8.0",model="llama-3.1-8b-instant"} 7.0
+agent_llm_latency_seconds_bucket{le="16.0",model="llama-3.1-8b-instant"} 7.0
+agent_llm_latency_seconds_bucket{le="32.0",model="llama-3.1-8b-instant"} 7.0
+agent_llm_latency_seconds_bucket{le="64.0",model="llama-3.1-8b-instant"} 7.0
+agent_llm_latency_seconds_bucket{le="+Inf",model="llama-3.1-8b-instant"} 7.0
+agent_llm_latency_seconds_count{model="llama-3.1-8b-instant"} 7.0
+agent_llm_latency_seconds_sum{model="llama-3.1-8b-instant"} 7.029077941000082
+# HELP agent_llm_latency_seconds_created LLM request latency by model.
+# TYPE agent_llm_latency_seconds_created gauge
+agent_llm_latency_seconds_created{model="llama-3.3-70b-versatile"} 1.78658169044658e+09
+agent_llm_latency_seconds_created{model="llama-3.1-8b-instant"} 1.786581721599396e+09
+# HELP agent_guardrail_events_total Guardrail decisions by guardrail, action and threat type.
+# TYPE agent_guardrail_events_total counter
+agent_guardrail_events_total{action="allow",guardrail="input_guardrail",threat_type="none"} 1.0
+agent_guardrail_events_total{action="allow",guardrail="document_guardrail",threat_type="none"} 1.0
+agent_guardrail_events_total{action="allow",guardrail="output_validation",threat_type="hallucination"} 4.0
+agent_guardrail_events_total{action="allow",guardrail="policy_filter",threat_type="policy_violation"} 4.0
+agent_guardrail_events_total{action="allow",guardrail="pii_masker",threat_type="data_leakage"} 1.0
+# HELP agent_guardrail_events_created Guardrail decisions by guardrail, action and threat type.
+# TYPE agent_guardrail_events_created gauge
+agent_guardrail_events_created{action="allow",guardrail="input_guardrail",threat_type="none"} 1.7865816860696888e+09
+agent_guardrail_events_created{action="allow",guardrail="document_guardrail",threat_type="none"} 1.7865816862035844e+09
+agent_guardrail_events_created{action="allow",guardrail="output_validation",threat_type="hallucination"} 1.786581690449801e+09
+agent_guardrail_events_created{action="allow",guardrail="policy_filter",threat_type="policy_violation"} 1.7865816904500582e+09
+agent_guardrail_events_created{action="allow",guardrail="pii_masker",threat_type="data_leakage"} 1.7865819679125283e+09
+# HELP agent_guardrail_blocks_total Guardrail blocks by threat type. The security headline metric.
+# TYPE agent_guardrail_blocks_total counter
+# HELP agent_hitl_pauses_total Times the graph paused for human approval.
+# TYPE agent_hitl_pauses_total counter
+agent_hitl_pauses_total 2.0
+# HELP agent_hitl_pauses_created Times the graph paused for human approval.
+# TYPE agent_hitl_pauses_created gauge
+agent_hitl_pauses_created 1.7865816247894535e+09
+# HELP agent_hitl_decisions_total Human approval outcomes.
+# TYPE agent_hitl_decisions_total counter
+agent_hitl_decisions_total{decision="approve"} 1.0
+# HELP agent_hitl_decisions_created Human approval outcomes.
+# TYPE agent_hitl_decisions_created gauge
+agent_hitl_decisions_created{decision="approve"} 1.7865819819027324e+09
+# HELP agent_revision_loops_total Reflexion revision iterations triggered by the reviewer agent.
+# TYPE agent_revision_loops_total counter
+agent_revision_loops_total 3.0
+# HELP agent_revision_loops_created Reflexion revision iterations triggered by the reviewer agent.
+# TYPE agent_revision_loops_created gauge
+agent_revision_loops_created 1.7865816247894695e+09
+# HELP agent_active_runs Audit runs currently in flight.
+# TYPE agent_active_runs gauge
+agent_active_runs 0.0
+# HELP agent_run_cost_usd Total LLM spend per completed audit run.
+# TYPE agent_run_cost_usd histogram
+agent_run_cost_usd_bucket{le="0.0001"} 0.0
+agent_run_cost_usd_bucket{le="0.0005"} 0.0
+agent_run_cost_usd_bucket{le="0.001"} 0.0
+agent_run_cost_usd_bucket{le="0.005"} 1.0
+agent_run_cost_usd_bucket{le="0.01"} 1.0
+agent_run_cost_usd_bucket{le="0.05"} 1.0
+agent_run_cost_usd_bucket{le="0.1"} 1.0
+agent_run_cost_usd_bucket{le="0.5"} 1.0
+agent_run_cost_usd_bucket{le="+Inf"} 1.0
+agent_run_cost_usd_count 1.0
+agent_run_cost_usd_sum 0.0028447200000000002
+# HELP agent_run_cost_usd_created Total LLM spend per completed audit run.
+# TYPE agent_run_cost_usd_created gauge
+agent_run_cost_usd_created 1.786581624789491e+09
+# HELP agent_run_latency_seconds End-to-end audit run duration.
+# TYPE agent_run_latency_seconds histogram
+agent_run_latency_seconds_bucket{le="1.0"} 0.0
+agent_run_latency_seconds_bucket{le="2.5"} 0.0
+agent_run_latency_seconds_bucket{le="5.0"} 0.0
+agent_run_latency_seconds_bucket{le="10.0"} 0.0
+agent_run_latency_seconds_bucket{le="20.0"} 0.0
+agent_run_latency_seconds_bucket{le="40.0"} 0.0
+agent_run_latency_seconds_bucket{le="80.0"} 0.0
+agent_run_latency_seconds_bucket{le="160.0"} 0.0
+agent_run_latency_seconds_bucket{le="+Inf"} 1.0
+agent_run_latency_seconds_count 1.0
+agent_run_latency_seconds_sum 296.659634
+# HELP agent_run_latency_seconds_created End-to-end audit run duration.
+# TYPE agent_run_latency_seconds_created gauge
+agent_run_latency_seconds_created 1.7865816247895215e+09
