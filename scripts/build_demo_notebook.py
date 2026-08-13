@@ -290,9 +290,30 @@ for f in report.findings:
 
     cells.append(
         code(
-            '''print("REAL TOOL INVOCATIONS DURING THIS RUN\\n")
+            '''from langchain_core.messages import AIMessage as _AI
+
+print("REAL TOOL INVOCATIONS DURING THIS RUN\\n")
+print("  (a) dispatched by graph nodes - recorded in state['tool_calls']:")
 for tc in state["tool_calls"]:
-    print(f"  {tc.tool:24s} {tc.status:5s} {tc.latency_ms:8.1f} ms   {tc.detail[:52]}")'''
+    print(f"      {tc.tool:24s} {tc.status:5s} {tc.latency_ms:8.1f} ms   {tc.detail[:46]}")
+
+# ToolNode-dispatched calls do not pass through the node decorator, so they are
+# not in state['tool_calls']. They are real tool calls and are counted here and
+# in Prometheus - omitting them would under-report the agent's actual tool use.
+react_calls = [
+    tc
+    for m in (state.get("research_messages") or [])
+    if isinstance(m, _AI)
+    for tc in (m.tool_calls or [])
+]
+print(f"\\n  (b) issued by the ReAct agent, dispatched by ToolNode:")
+for tc in react_calls:
+    print(f"      {tc['name']:24s} ok    {json.dumps(tc['args'])[:56]}")
+if not react_calls:
+    print("      (none - the researcher took the deterministic path this run)")
+
+print(f"\\n  total real tool invocations this run: {len(state['tool_calls'])} + "
+      f"{len(react_calls)} = {len(state['tool_calls']) + len(react_calls)}")'''
         )
     )
 
@@ -340,6 +361,60 @@ print(f"\\nfallback_used flag on the demonstrated run : {state.get('fallback_use
 print(f"research path taken                        : "
       f"{'ReAct (model-driven)' if state.get('research_messages') else 'deterministic retrieval'}")
 print(f"research notes                             : {state['research_notes'][:220]}")'''
+        )
+    )
+
+    cells.append(
+        md(
+            """### The other branch: a compliant contract
+
+The run above was the violating contract. Running the **clean** contract exercises the
+paths the risky one never reaches: the reviewer approving on its own judgement rather
+than the revision cap being hit, and the `auto_approve` edge for contracts below the
+HIGH threshold that mandates human sign-off.
+
+Whatever verdict the reviewer returns here is reported as-is, including whether the
+approval was the reviewer's own judgement or forced by the revision cap. The reviewer is
+deliberately sceptical and, on the fallback model, tends to exhaust its revisions — that
+is the honest behaviour of this configuration and is reported rather than hidden."""
+        )
+    )
+
+    cells.append(
+        code(
+            '''clean_thread = f"nb-clean-{int(time.time())}"
+clean_result = app.invoke(
+    new_state(thread_id=clean_thread,
+              contract_uri=str(ROOT / "data/contracts/clean_vendor_contract.pdf")),
+    {"configurable": {"thread_id": clean_thread}, "recursion_limit": 60},
+)
+
+paused_clean = "__interrupt__" in clean_result
+clean_state = app.get_state({"configurable": {"thread_id": clean_thread}}).values
+clean_report = clean_state.get("risk_report")
+
+feedback = clean_state.get("review_feedback") or []
+cap_forced = any("Revision cap" in f for f in feedback)
+
+print(f"overall risk      : {clean_report.overall_risk.value if clean_report else 'n/a'}")
+print(f"findings          : {len(clean_report.findings) if clean_report else 0}")
+print(f"reviewer verdict  : {clean_state.get('review_verdict')}"
+      + ("  (FORCED by the revision cap, not the reviewer's own judgement)" if cap_forced
+         else "  (the reviewer's own judgement)"))
+print(f"revisions used    : {clean_state.get('revision_count')} of {settings.max_revisions}")
+print(f"paused for human  : {paused_clean}")
+print(f"final status      : {clean_state.get('status')}")
+
+decision = clean_state.get("approval_decision")
+if decision is not None:
+    print(f"approval          : {decision.decision} by {decision.reviewer}")
+    print(f"  reason          : {' '.join(decision.note.split())[:150]}")
+
+print("\\nwhich branch of the approval edge was taken:")
+if paused_clean:
+    print("  risk >= HIGH  -> human_approval (interrupt)")
+else:
+    print("  risk <  HIGH  -> auto_approve -> audit_ledger   [the other conditional branch]")'''
         )
     )
 

@@ -14,7 +14,7 @@ from typing import Any, Callable
 from langgraph.errors import GraphInterrupt
 
 from contract_audit.observability import metrics
-from contract_audit.observability.logging import get_logger
+from contract_audit.observability.logging import bind_run, get_logger
 from contract_audit.state import AgentMessage, AgentRole, AuditState, ToolCallRecord
 
 log = get_logger("contract_audit.agents")
@@ -57,6 +57,11 @@ def agent_node(name: str) -> Callable[[NodeFn], NodeFn]:
         @functools.wraps(fn)
         def wrapper(state: AuditState) -> dict[str, Any]:
             started = time.perf_counter()
+            # Bind the run's identity from the state itself. Callers that bind
+            # once (a notebook, a script) would otherwise leak the first run's
+            # thread_id onto every later run's log lines, mis-attributing the
+            # audit trail - the opposite of what it exists for.
+            bind_run(str(state.get("thread_id", "")), str(state.get("contract_uri", "")))
             log.info("node_enter", node=name, status=state.get("status", ""))
             try:
                 with metrics.node_timer(name):
